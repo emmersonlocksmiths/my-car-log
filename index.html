@@ -1074,7 +1074,12 @@ html.sheet-open body { position: fixed; left: 0; right: 0; width: 100%; }
 @media (min-width: 1024px) {
   .rem-tiles { align-items: stretch; }
   .rem-tiles > .rem-tile { display: flex; flex-direction: column; }
-  .rem-tiles > .rem-tile > .rem { flex: 1; align-content: start; }
+  .rem-tiles > .rem-tile > .rem { flex: 1; align-content: stretch; }
+  /* v76: spread each tile's details evenly down the box: title and headline stay together, the rest share the spare space, last item sits at the bottom */
+  .rem-tiles > .rem-tile > .rem > .rem-body { display: flex; flex-direction: column; gap: 3px; }
+  .rem-tiles > .rem-tile > .rem > .rem-body > :nth-child(n+3) { margin-top: auto; }
+  .rem-tiles > .rem-tile > .rem.rem-tyremap > .rem-body { gap: 8px; }
+  .rem-tiles > .rem-tile > .rem > .rem-body > .ring-key { margin-top: 8px; }
 }
 @media (min-width: 1280px) {
   .rem-tiles.has-map { grid-auto-flow: row; }
@@ -2542,7 +2547,7 @@ var db = initializeFirestore(fbApp, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
 });
 var ADMIN_EMAIL = "nathan.emmerson@hotmail.com";
-var APP_VERSION = "75";
+var APP_VERSION = "76";
 var SERVICE_CATS = ["Scheduled service", "Repairs"];
 var TYRE_CATS = ["Tyres", "Tyre rotation", "Wheel alignment", "Wheel balance", "Puncture repair", "Tyre repair", "Tyre check"];
 var TYRE_JOB_LABEL = { new: "New tyres", spare: "Spare / used tyre fitted", rotation: "Rotation", alignment: "Alignment", balance: "Balance", puncture: "Puncture repair", valve: "Valve / TPMS", rim: "Rim repair", check: "Pressure check" };
