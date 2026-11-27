@@ -1070,6 +1070,17 @@ html.sheet-open body { position: fixed; left: 0; right: 0; width: 100%; }
   .rem-tiles { grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr)); }
   .rem-tiles .rem-tile:has(.rem-tyremap) { grid-column: 1; grid-row: 1 / span 3; }
 }
+/* v75: Dashboard tiles line up on computer: tiles in a row share one height, the tyre tile runs the full height of the tiles beside it, and an odd last tile fills its row */
+@media (min-width: 1024px) {
+  .rem-tiles { align-items: stretch; }
+  .rem-tiles > .rem-tile { display: flex; flex-direction: column; }
+  .rem-tiles > .rem-tile > .rem { flex: 1; align-content: start; }
+}
+@media (min-width: 1280px) {
+  .rem-tiles.has-map { grid-auto-flow: row; }
+  .rem-tiles.has-map .rem-tile:has(.rem-tyremap) { grid-column: 1; grid-row: 1 / span var(--tile-rows, 3); }
+  .rem-tiles.has-map .rem-tile.wide { grid-column: 2 / span 2; }
+}
 
 /* Charts page: group headings, half-size charts, driving calendar */
 .chart-group { margin: 6px 2px -6px; font: 700 .74rem var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
@@ -2531,7 +2542,7 @@ var db = initializeFirestore(fbApp, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
 });
 var ADMIN_EMAIL = "nathan.emmerson@hotmail.com";
-var APP_VERSION = "74";
+var APP_VERSION = "75";
 var SERVICE_CATS = ["Scheduled service", "Repairs"];
 var TYRE_CATS = ["Tyres", "Tyre rotation", "Wheel alignment", "Wheel balance", "Puncture repair", "Tyre repair", "Tyre check"];
 var TYRE_JOB_LABEL = { new: "New tyres", spare: "Spare / used tyre fitted", rotation: "Rotation", alignment: "Alignment", balance: "Balance", puncture: "Puncture repair", valve: "Valve / TPMS", rim: "Rim repair", check: "Pressure check" };
@@ -3711,7 +3722,16 @@ function remindersHTML(v, list) {
       `<span class="pay-row">${payBtn}<span>Renews ${months} \xB7 ${setLink("Change")}</span></span>`
     ));
   }
-  return `<div class="rem-tiles">${rows.map((x) => `<section class="card rem-tile">${x}</section>`).join("")}</div>`;
+  const hasMap = rows.some((x) => x.includes("rem-tyremap"));
+  const others = rows.filter((x) => !x.includes("rem-tyremap")).length;
+  let seen = 0;
+  const tiles = rows.map((x) => {
+    const map = x.includes("rem-tyremap");
+    if (!map) seen++;
+    const wide = hasMap && !map && others % 2 === 1 && seen === others;
+    return `<section class="card rem-tile${wide ? " wide" : ""}">${x}</section>`;
+  }).join("");
+  return `<div class="rem-tiles${hasMap ? " has-map" : ""}" style="--tile-rows:${Math.max(1, Math.ceil(others / 2))}">${tiles}</div>`;
 }
 var DASH_STATS = [
   ["costKm", "Running cost per km", true, "Costs"],
